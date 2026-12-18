@@ -68,11 +68,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <script>
 {
 const WORDS=[
- ['Characters',['Harry','Hermione','Ron','Dumbledore','Snape','Voldemort','Hagrid','Malfoy','Dobby','Sirius','McGonagall','Neville','Luna','Ginny','Fred and George','Dudley','Bellatrix','Lupin']],
- ['Places',['Hogwarts','Diagon Alley','Platform 9 3/4','Hogsmeade','The Burrow','Gringotts','Forbidden Forest','Great Hall','Azkaban','Privet Drive','Ministry of Magic','Leaky Cauldron','Chamber of Secrets','Room of Requirement']],
- ['Objects',['Wand','Broomstick','Invisibility Cloak','Sorting Hat','Golden Snitch','Marauder\'s Map','Time-Turner','Horcrux','Elder Wand','Philosopher\'s Stone','Deathly Hallows','Hogwarts Express','Howler','Chocolate Frog','Butterbeer','Remembrall']],
- ['Creatures',['Hedwig','Buckbeak','Fawkes','Dementor','Dragon','House-elf','Basilisk','Aragog','Fluffy','Thestral','Werewolf','Goblin','Troll','Nagini','Crookshanks','Scabbers']],
- ['Magic',['Quidditch','Expelliarmus','Wingardium Leviosa','Expecto Patronum','Avada Kedavra','Polyjuice Potion','Patronus','Muggle','Death Eater','Dark Mark','Triwizard Tournament','Order of the Phoenix','Lumos','Alohomora','Detention','House points']]
+ ['Characters',['Harry Potter','Hermione','Ron','Dumbledore','Voldemort','Hagrid','Snape','Malfoy','Dobby']],
+ ['Places',['Hogwarts','Platform 9 3/4','Diagon Alley','Great Hall','Gryffindor','Slytherin']],
+ ['Things',['Wand','Broomstick','Invisibility Cloak','Sorting Hat','Golden Snitch','Hogwarts Express','Owl','Lightning scar','Glasses','Potion','Spell book','Cauldron','Butterbeer','Chocolate Frog']],
+ ['Magic',['Quidditch','Muggle','Wizard','Witch','Dragon','Ghost','Troll','Spider','Magic school','Letter from Hogwarts','Flying car','Dementor']]
 ];
 const ALL=WORDS.flatMap(([c,ws])=>ws.map(w=>[c,w]));
 const app=document.getElementById('app');
@@ -82,7 +81,7 @@ const rid=()=>Math.random().toString(36).slice(2,10);
 const randCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
 
 // Local state. Shared state lives only in each player's room presence.
-const S={pid:'',name:'',code:'',joined:false,room:null,peers:[],rd:null,vote:0,v:null,show:false,hint:true,err:'',status:'Connecting…'};
+const S={pid:'',name:'',code:'',joined:false,room:null,peers:[],rd:null,vote:0,v:null,show:false,err:'',status:'Connecting…'};
 // ---------- Firebase ----------
 const firebaseConfig={
   apiKey:"AIzaSyDNVdw76HTx6ZA4fPmFg8vtBjIb0p1TaeA",
@@ -104,7 +103,7 @@ const ready=(async()=>{
 ready.catch(()=>{});
 const STALE=120000; // players not heard from in 2 minutes are dropped
 
-function save(){try{sessionStorage.setItem('imp-session',JSON.stringify({name:S.name,code:S.code,joined:S.joined,rd:S.rd,vote:S.vote,v:S.v,show:S.show}))}catch(e){}}
+function save(){try{sessionStorage.setItem('imp-session',JSON.stringify({name:S.name,code:S.code,joined:S.joined,rd:S.rd,vote:S.vote,v:S.v}))}catch(e){}}
 
 // ---------- shared state derived from everyone's presence ----------
 function validRd(r){return r&&typeof r==='object'&&Number.isFinite(r.id)&&Number.isFinite(r.seed)&&Array.isArray(r.roster)&&r.roster.length>=2&&r.roster.length<=20&&r.roster.every(x=>x&&typeof x.p==='string'&&typeof x.n==='string')}
@@ -116,9 +115,9 @@ function sync(){
   let changed=false;
   for(const p of others()){
     const r=p.presence.rd;
-    if(validRd(r)&&(!S.rd||r.id>S.rd.id)){S.rd={id:r.id,seed:r.seed,hint:!!r.hint,roster:r.roster.map(x=>({p:x.p.slice(0,16),n:x.n.slice(0,16)}))};S.vote=0;S.v=null;S.show=false;changed=true}
+    if(validRd(r)&&(!S.rd||r.id>S.rd.id)){S.rd={id:r.id,seed:r.seed,roster:r.roster.map(x=>({p:x.p.slice(0,16),n:x.n.slice(0,16)}))};S.vote=0;S.v=null;S.show=false;changed=true}
   }
-  if(S.rd)for(const p of others()){if(+p.presence.vote===S.rd.id&&S.vote!==S.rd.id){S.vote=S.rd.id;changed=true}}
+  if(S.rd)for(const p of others()){if(+p.presence.vote===S.rd.id&&S.vote!==S.rd.id){S.vote=S.rd.id;S.show=false;clearTimeout(hideT);changed=true}}
   if(changed)push();
 }
 function round(){
@@ -148,7 +147,7 @@ setInterval(()=>{if(S.room){S.peers=S.peers.filter(p=>p.sameTab||Date.now()+offs
 function startRound(){
   const ps=[...here()].map(([p,n])=>({p,n})).slice(0,20);
   if(ps.length<3)return;
-  S.rd={id:Math.max(Date.now(),(S.rd?.id||0)+1),seed:Math.floor(Math.random()*2**31),hint:S.hint,roster:ps};
+  S.rd={id:Math.max(Date.now(),(S.rd?.id||0)+1),seed:Math.floor(Math.random()*2**31),roster:ps};
   S.vote=0;S.v=null;S.show=false;push();render();
 }
 async function join(){
@@ -201,7 +200,6 @@ function viewRoom(){
   if(!R){
     const n=now.size;
     main=`<div><h2>Waiting for players</h2><p>${n} in the game. You need at least 3 to play.</p>${chips([...now],S.pid)}
-      <label class="toggle"><input type="checkbox" id="hint" ${S.hint?'checked':''}> Tell the imposter the category</label>
       <button class="big" id="start" ${n<3?'disabled':''}>Start round</button></div>`;
   }else if(!R.inIt){
     main=`<div><h2>A round is in progress</h2><p>You joined after it started. You’ll get a word when someone starts the next round.</p>${R.done?'<button class="big" id="start">Start next round</button>':''}</div>`;
@@ -221,15 +219,14 @@ function viewRoom(){
   }else{
     const imp=R.imp===S.pid;
     const card=`<button class="secret ${S.show?'on':''} ${S.show&&imp?'imp':''}" id="card" aria-pressed="${S.show}">
-      ${S.show?(imp?`<span class="w">You’re the imposter</span><span class="s">${S.rd.hint?`Category: ${esc(R.cat)}. Blend in!`:'Listen closely and blend in.'}</span>`:`<span class="w">${esc(R.word)}</span><span class="s">Don’t say it. Give clues about it.</span>`)
-      :`<span class="w">Tap to see</span><span class="s">Keep your screen hidden from others. Tap again to hide.</span>`}</button>`;
+      ${S.show?(imp?`<span class="w">You’re the imposter</span><span class="s">Listen closely and blend in.</span>`:`<span class="w">${esc(R.word)}</span><span class="s">Don’t say it. Give clues about it.</span>`)
+      :`<span class="w">Tap to see</span><span class="s">Keep your screen hidden from others. It hides again after 5 seconds.</span>`}</button>`;
     if(R.voting){
       const mine=S.v?.r===S.rd.id?S.v.t:null;
       const cand=S.rd.roster.filter(x=>x.p!==S.pid);
       const voted=R.present.filter(p=>R.votes.has(p)).length;
       main=`<div><h2>Who is the imposter?</h2><p>${voted} of ${R.present.length} have voted. You can change your vote until everyone has voted.</p>
         <div class="votes">${cand.map(x=>`<button data-vote="${esc(x.p)}" class="${mine===x.p?'pick':''}"><span>${esc(x.n)}</span><span>${mine===x.p?'Your vote':R.votes.has(x.p)?'voted':''}</span></button>`).join('')}</div></div>`;
-      side=card;
     }else{
       main=card;
       side=`<div><h2>${esc(R.first.n)} goes first</h2><p>Go around the group. Each person says one word or short phrase related to the secret word, without saying it.</p>
@@ -253,11 +250,12 @@ app.addEventListener('click',e=>{
   if(b.id==='newCode'){document.getElementById('code').value=randCode()}
   else if(b.id==='start')startRound();
   else if(b.id==='leave')leave();
-  else if(b.id==='card'){S.show=!S.show;render()}
-  else if(b.id==='vote'){S.vote=S.rd.id;push();render()}
+  else if(b.id==='card'){setShow(!S.show)}
+  else if(b.id==='vote'){setShow(false);S.vote=S.rd.id;push();render()}
   else if(b.dataset.vote){S.v={r:S.rd.id,t:b.dataset.vote};push();render()}
 });
-app.addEventListener('change',e=>{if(e.target.id==='hint'){S.hint=e.target.checked}});
+let hideT=0;
+function setShow(on){clearTimeout(hideT);S.show=on;if(on)hideT=setTimeout(()=>setShow(false),5000);render()}
 app.addEventListener('input',e=>{if(e.target.id==='name')S.draftName=e.target.value;if(e.target.id==='code')S.draftCode=e.target.value});
 
 function start(d){
@@ -265,8 +263,7 @@ function start(d){
   try{S.pid=sessionStorage.getItem('imp-pid')||'';d=JSON.parse(sessionStorage.getItem('imp-session')||'{}')}catch(e){}
   if(!S.pid)S.pid=rid();
   try{sessionStorage.setItem('imp-pid',S.pid)}catch(e){}
-  if(typeof d?.hint==='boolean')S.hint=d.hint;
-  if(d?.joined&&validRd(d.rd)){S.rd=d.rd;S.vote=+d.vote||0;S.v=d.v&&typeof d.v==='object'?d.v:null;S.show=!!d.show}
+  if(d?.joined&&validRd(d.rd)){S.rd=d.rd;S.vote=+d.vote||0;S.v=d.v&&typeof d.v==='object'?d.v:null}
   if(typeof d?.draftName==='string')S.draftName=d.draftName;
   if(typeof d?.draftCode==='string')S.draftCode=d.draftCode;
   render();
