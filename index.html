@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kamalys HP night</title>
-<meta name="description" content="A wizarding-themed party word game for phones, set on stripes in the four school house colours, where everyone gets the same secret word except one hidden imposter who gets none. Players join with a shared game code, take turns saying clues out loud, then vote in the app on who the imposter is and see the reveal. Social deduction game, similar in spirit to Spyfall or Werewolf style hidden-role games.">
+<meta name="description" content="A Harry Potter themed party word game for phones, set on stripes in the four school house colours, where everyone gets the same secret word except one hidden imposter who gets none. Players join with a shared game code, take turns saying clues out loud, then vote in the app on who the imposter is and see the reveal. Social deduction game, similar in spirit to Spyfall or Werewolf style hidden-role games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -68,11 +68,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <script>
 {
 const WORDS=[
- ['Magical objects',['Wand','Broomstick','Cauldron','Invisibility cloak','Crystal ball','Spell book','Potion','Time turner','Map','Quill','Sorting hat','Golden ball','Mirror','Trunk','Lantern','Scarf']],
- ['Creatures',['Owl','Dragon','Phoenix','Unicorn','Giant spider','Toad','House elf','Ghost','Werewolf','Troll','Mermaid','Hippogriff','Cat','Rat','Snake','Goblin']],
- ['Places',['Castle','Great hall','Dungeon','Forbidden forest','Library','Train station','Village pub','Bank','Lake','Tower','Greenhouse','Hospital wing','Sweet shop','Common room','Graveyard','Kitchen']],
- ['School life',['Detention','Exam','Feast','Homework','Prefect','Headmaster','Timetable','Dormitory','Quidditch','Duel','Points','Uniform','Owl post','Holiday','Sweets','Trophy']],
- ['Spells & potions',['Levitation','Love potion','Shield charm','Memory charm','Luck potion','Disarming spell','Truth serum','Polyjuice','Light spell','Unlocking spell','Curse','Hex','Antidote','Sleeping draught','Transfiguration','Summoning charm']]
+ ['Characters',['Harry','Hermione','Ron','Dumbledore','Snape','Voldemort','Hagrid','Malfoy','Dobby','Sirius','McGonagall','Neville','Luna','Ginny','Fred and George','Dudley','Bellatrix','Lupin']],
+ ['Places',['Hogwarts','Diagon Alley','Platform 9 3/4','Hogsmeade','The Burrow','Gringotts','Forbidden Forest','Great Hall','Azkaban','Privet Drive','Ministry of Magic','Leaky Cauldron','Chamber of Secrets','Room of Requirement']],
+ ['Objects',['Wand','Broomstick','Invisibility Cloak','Sorting Hat','Golden Snitch','Marauder\'s Map','Time-Turner','Horcrux','Elder Wand','Philosopher\'s Stone','Deathly Hallows','Hogwarts Express','Howler','Chocolate Frog','Butterbeer','Remembrall']],
+ ['Creatures',['Hedwig','Buckbeak','Fawkes','Dementor','Dragon','House-elf','Basilisk','Aragog','Fluffy','Thestral','Werewolf','Goblin','Troll','Nagini','Crookshanks','Scabbers']],
+ ['Magic',['Quidditch','Expelliarmus','Wingardium Leviosa','Expecto Patronum','Avada Kedavra','Polyjuice Potion','Patronus','Muggle','Death Eater','Dark Mark','Triwizard Tournament','Order of the Phoenix','Lumos','Alohomora','Detention','House points']]
 ];
 const ALL=WORDS.flatMap(([c,ws])=>ws.map(w=>[c,w]));
 const app=document.getElementById('app');
