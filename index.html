@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kamalys HP night</title>
+<meta name="description" content="A wizarding-themed party word game for phones, set on stripes in the four school house colours, where everyone gets the same secret word except one hidden imposter who gets none. Players join with a shared game code, take turns saying clues out loud, then vote in the app on who the imposter is and see the reveal. Social deduction game, similar in spirit to Spyfall or Werewolf style hidden-role games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--card:#f4ead2;--ink:#2b1d0e;--dim:#6e5a3f;--gold:#d3a625;--red:#7f0909}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow-x:clip;
+ background:linear-gradient(90deg,#740001 0 25%,#1a472a 25% 50%,#0e1a40 50% 75%,#ecb939 75%);background-attachment:fixed}
+.houses{position:fixed;inset:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none;z-index:0}
+.houses span{display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;font:600 clamp(11px,1.6vw,18px) Cinzel,serif;letter-spacing:.04em;color:#ffffffb0}
+.houses span:nth-child(1){color:#d3a625}.houses span:nth-child(2){color:#aaaaaa}.houses span:nth-child(3){color:#946b2d}.houses span:nth-child(4){color:#000000a0}
+header{position:relative;z-index:1;display:flex;justify-content:flex-end;padding:10px 14px}
+main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:8px 16px 80px}
+.panel{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 20px 60px #000a;border:3px solid var(--gold)}
+h1{font:700 clamp(32px,7vw,44px)/1.05 Cinzel,serif;margin:0 0 6px;text-align:center}
+h2{font:700 22px/1.2 Cinzel,serif;margin:0 0 10px}
+p{margin:0 0 14px}.muted{color:var(--dim);font-size:15px}
+.c{text-align:center}
+label{display:block;font-weight:600;margin:0 0 4px}
+input{font:inherit;font-size:17px;min-height:48px;width:100%;padding:0 14px;border-radius:10px;border:2px solid #c9b48a;background:#fffaf0;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:end;margin-bottom:12px}.row>div{flex:1}
+button{font:600 17px Cinzel,serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.big{width:100%;min-height:54px;background:var(--red);border-color:var(--red);color:#fff;margin-top:6px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.err{color:var(--red);font-weight:600;min-height:1.4em;margin:8px 0 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.codetag{font:700 18px Cinzel,serif;letter-spacing:.1em}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 14px;padding:0}
+.chips li{background:#e6d7b3;border-radius:999px;padding:4px 12px;overflow-wrap:anywhere}
+.chips li.me{background:var(--gold)}.chips li.out{opacity:.45;text-decoration:line-through}
+.secret{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;min-height:220px;margin:0 0 16px;border-radius:14px;background:#2b1d0e;color:var(--gold);border:0;padding:20px;font-family:inherit}
+.secret.on{background:#fffaf0;color:var(--ink);border:2px solid var(--gold)}
+.secret .w{font:700 clamp(30px,8vw,44px)/1.1 Cinzel,serif;overflow-wrap:anywhere}
+.secret .s{font:16px "EB Garamond",serif;opacity:.75;margin-top:8px}
+.secret.imp .w{color:var(--red)}
+.votes{display:grid;gap:8px}
+.votes button{display:flex;justify-content:space-between;align-items:center;font-family:"EB Garamond",serif;font-size:18px;overflow-wrap:anywhere}
+.votes button.pick{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 2em;gap:8px;align-items:center;margin:6px 0}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{display:block;height:18px;border-radius:5px;background:#c9b48a}.bar i.imp{background:var(--red)}
+.result{font:700 26px/1.15 Cinzel,serif;margin:0 0 8px}
+.toggle{display:flex;gap:10px;align-items:center;min-height:44px}.toggle input{width:22px;height:22px;min-height:0}
+.panel.game{background:#1c140cf0;color:#fff}
+.game .muted,.game p{color:#fff}
+.game button{color:#fff;border-color:#fff}
+.game .chips li{background:#ffffff26}.game .chips li.me{background:var(--gold);color:#fff;text-shadow:0 1px 2px #0008}
+.game .bar i{background:#ffffff59}.game .bar i.imp{background:#e04545}
+.game .secret{background:#000;color:#fff;border:2px solid var(--gold)}
+.game .secret.on{background:#3a2a18;color:#fff}
+.game .secret.imp .w{color:#fff}
+</style>
+</head>
+<body>
+<div class="houses" aria-hidden="true"><span>Gryffindor</span><span>Slytherin</span><span>Ravenclaw</span><span>Hufflepuff</span></div>
+<main id="app"></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+{
+const WORDS=[
+ ['Magical objects',['Wand','Broomstick','Cauldron','Invisibility cloak','Crystal ball','Spell book','Potion','Time turner','Map','Quill','Sorting hat','Golden ball','Mirror','Trunk','Lantern','Scarf']],
+ ['Creatures',['Owl','Dragon','Phoenix','Unicorn','Giant spider','Toad','House elf','Ghost','Werewolf','Troll','Mermaid','Hippogriff','Cat','Rat','Snake','Goblin']],
+ ['Places',['Castle','Great hall','Dungeon','Forbidden forest','Library','Train station','Village pub','Bank','Lake','Tower','Greenhouse','Hospital wing','Sweet shop','Common room','Graveyard','Kitchen']],
+ ['School life',['Detention','Exam','Feast','Homework','Prefect','Headmaster','Timetable','Dormitory','Quidditch','Duel','Points','Uniform','Owl post','Holiday','Sweets','Trophy']],
+ ['Spells & potions',['Levitation','Love potion','Shield charm','Memory charm','Luck potion','Disarming spell','Truth serum','Polyjuice','Light spell','Unlocking spell','Curse','Hex','Antidote','Sleeping draught','Transfiguration','Summoning charm']]
+];
+const ALL=WORDS.flatMap(([c,ws])=>ws.map(w=>[c,w]));
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rid=()=>Math.random().toString(36).slice(2,10);
+const randCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+
+// Local state. Shared state lives only in each player's room presence.
+const S={pid:'',name:'',code:'',joined:false,room:null,peers:[],rd:null,vote:0,v:null,show:false,hint:true,err:'',status:'Connecting…'};
+// ---------- Firebase ----------
+const firebaseConfig={
+  apiKey:"AIzaSyDNVdw76HTx6ZA4fPmFg8vtBjIb0p1TaeA",
+  authDomain:"kamalys-hp-night.firebaseapp.com",
+  databaseURL:"https://kamalys-hp-night-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"kamalys-hp-night",
+  storageBucket:"kamalys-hp-night.firebasestorage.app",
+  messagingSenderId:"819718032725",
+  appId:"1:819718032725:web:b0df00768b99d8ae70b3dc"
+};
+let fb=null,offset=0;
+const ready=(async()=>{
+  if(!window.firebase)throw new Error('Firebase did not load');
+  firebase.initializeApp(firebaseConfig);
+  await firebase.auth().signInAnonymously();
+  fb=firebase.database();
+  fb.ref('.info/serverTimeOffset').on('value',x=>{offset=x.val()||0});
+})();
+ready.catch(()=>{});
+const STALE=120000; // players not heard from in 2 minutes are dropped
+
+function save(){try{sessionStorage.setItem('imp-session',JSON.stringify({name:S.name,code:S.code,joined:S.joined,rd:S.rd,vote:S.vote,v:S.v,show:S.show}))}catch(e){}}
+
+// ---------- shared state derived from everyone's presence ----------
+function validRd(r){return r&&typeof r==='object'&&Number.isFinite(r.id)&&Number.isFinite(r.seed)&&Array.isArray(r.roster)&&r.roster.length>=2&&r.roster.length<=20&&r.roster.every(x=>x&&typeof x.p==='string'&&typeof x.n==='string')}
+function others(){return S.peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&typeof p.presence?.pid==='string'&&typeof p.presence?.n==='string')}
+function here(){ // pid -> name of everyone in the room now, me included
+  const m=new Map([[S.pid,S.name]]);for(const p of others())m.set(p.presence.pid.slice(0,16),p.presence.n.slice(0,16));return m;
+}
+function sync(){
+  let changed=false;
+  for(const p of others()){
+    const r=p.presence.rd;
+    if(validRd(r)&&(!S.rd||r.id>S.rd.id)){S.rd={id:r.id,seed:r.seed,hint:!!r.hint,roster:r.roster.map(x=>({p:x.p.slice(0,16),n:x.n.slice(0,16)}))};S.vote=0;S.v=null;S.show=false;changed=true}
+  }
+  if(S.rd)for(const p of others()){if(+p.presence.vote===S.rd.id&&S.vote!==S.rd.id){S.vote=S.rd.id;changed=true}}
+  if(changed)push();
+}
+function round(){
+  const rd=S.rd;if(!rd)return null;
+  const r=rng(rd.seed);const [cat,word]=ALL[Math.floor(r()*ALL.length)];
+  const imp=rd.roster[Math.floor(r()*rd.roster.length)].p;
+  const first=rd.roster[Math.floor(r()*rd.roster.length)];
+  const inIt=rd.roster.some(x=>x.p===S.pid);
+  const names=new Map(rd.roster.map(x=>[x.p,x.n]));
+  const now=here();
+  const present=rd.roster.filter(x=>now.has(x.p)).map(x=>x.p);
+  const votes=new Map();
+  if(S.v&&S.v.r===rd.id&&inIt)votes.set(S.pid,S.v.t);
+  for(const p of others()){const v=p.presence.v,pid=p.presence.pid;if(v&&v.r===rd.id&&names.has(pid)&&names.has(v.t)&&v.t!==pid)votes.set(pid,v.t)}
+  const voters=present.filter(p=>votes.has(p));
+  const done=S.vote===rd.id&&present.length>=2&&voters.length===present.length;
+  return{cat,word,imp,first,inIt,names,present,votes,done,voting:S.vote===rd.id};
+}
+function push(){
+  save();if(!S.room)return;
+  S.room.set({n:S.name,pid:S.pid,rd:S.rd,vote:S.vote||null,v:S.v,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});
+}
+setInterval(()=>{if(S.room)push()},30000);
+setInterval(()=>{if(S.room){S.peers=S.peers.filter(p=>p.sameTab||Date.now()+offset-(+p.presence.t||0)<STALE);render()}},15000);
+
+// ---------- actions ----------
+function startRound(){
+  const ps=[...here()].map(([p,n])=>({p,n})).slice(0,20);
+  if(ps.length<3)return;
+  S.rd={id:Math.max(Date.now(),(S.rd?.id||0)+1),seed:Math.floor(Math.random()*2**31),hint:S.hint,roster:ps};
+  S.vote=0;S.v=null;S.show=false;push();render();
+}
+async function join(){
+  const name=document.getElementById('name').value.trim().slice(0,16);
+  const code=document.getElementById('code').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+  if(!name){S.err='Type your name first.';return render()}
+  if(code.length<3){S.err='The game code needs at least 3 letters or numbers.';return render()}
+  try{localStorage.setItem('imp-name',name)}catch(e){}
+  S.name=name;S.code=code;S.err='';S.joined=true;S.status='Connecting…';save();render();
+  try{
+    await Promise.race([ready,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000))]);
+    const game=fb.ref('games/'+code);
+    S.game=game;S.room=game.child('players/'+S.pid);
+    S.offPlayers=game.child('players').on('value',snap=>{
+      const all=snap.val()||{},now=Date.now()+offset;
+      S.peers=Object.entries(all).filter(([k,v])=>v&&typeof v==='object'&&(k===S.pid||now-(+v.t||now)<STALE))
+        .map(([k,v])=>({peer:k,sameTab:k===S.pid,kind:'viewer',presence:{...v,pid:k}}));
+      sync();render();
+    });
+    S.offConn=fb.ref('.info/connected').on('value',c=>{
+      if(c.val()&&S.room){S.room.onDisconnect().remove();push();S.status=''}
+      else if(S.room)S.status='Reconnecting…';
+      render();
+    });
+  }catch(e){S.status='Couldn’t connect. Check your internet and try again.';render()}
+}
+async function leave(){
+  try{if(S.game)S.game.child('players').off('value');fb?.ref('.info/connected').off('value');await S.room?.remove()}catch(e){}
+  Object.assign(S,{room:null,game:null,peers:[],rd:null,vote:0,v:null,joined:false,show:false});save();render();
+}
+
+// ---------- views ----------
+function viewJoin(){
+  let saved='';try{saved=localStorage.getItem('imp-name')||''}catch(e){}
+  return `<form class="panel" id="joinForm">
+      <h1>Kamalys HP night</h1>
+      <div class="row"><div><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="nickname" value="${esc(S.draftName??(S.name||saved))}"></div></div>
+      <div class="row"><div><label for="code">Game code</label><input id="code" maxlength="12" autocapitalize="characters" placeholder="e.g. OWL42" value="${esc(S.draftCode??S.code)}"></div>
+      <button type="button" id="newCode">New</button></div>
+      <button class="big" type="submit">Join</button>
+      <p class="err">${esc(S.err)}</p>
+    </form>`;
+}
+function chips(list,meP,outSet){return `<ul class="chips">${list.map(([p,n])=>`<li class="${p===meP?'me':''} ${outSet?.has(p)?'out':''}">${esc(n)}${p===meP?' (you)':''}</li>`).join('')}</ul>`}
+function viewRoom(){
+  const R=round(),now=here();
+  let main='',side='';
+  const top=`<div class="top"><span class="codetag">Code: ${esc(S.code)}</span><button id="leave">Leave</button></div>`;
+  const status=S.status?`<p class="muted">${esc(S.status)}</p>`:'';
+  if(!R){
+    const n=now.size;
+    main=`<div><h2>Waiting for players</h2><p>${n} in the game. You need at least 3 to play.</p>${chips([...now],S.pid)}
+      <label class="toggle"><input type="checkbox" id="hint" ${S.hint?'checked':''}> Tell the imposter the category</label>
+      <button class="big" id="start" ${n<3?'disabled':''}>Start round</button></div>`;
+  }else if(!R.inIt){
+    main=`<div><h2>A round is in progress</h2><p>You joined after it started. You’ll get a word when someone starts the next round.</p>${R.done?'<button class="big" id="start">Start next round</button>':''}</div>`;
+    side=`<div><h2>Playing now</h2>${chips(R.rd??S.rd.roster.map(x=>[x.p,x.n]),S.pid)}</div>`;
+  }else if(R.done){
+    const tally=new Map();for(const t of R.votes.values())tally.set(t,(tally.get(t)||0)+1);
+    const max=Math.max(...tally.values());const top=[...tally].filter(([,c])=>c===max);
+    const caught=top.length===1&&top[0][0]===R.imp;
+    const impName=R.names.get(R.imp);
+    const rows=S.rd.roster.map(x=>[x,tally.get(x.p)||0]).sort((a,b)=>b[1]-a[1]);
+    const total=Math.max(1,R.votes.size);
+    main=`<div><p class="result">${caught?`Caught! ${esc(impName)} was the imposter.`:top.length>1?`A tie. ${esc(impName)}, the imposter, escapes!`:`Wrong! ${esc(impName)} was the imposter.`}</p>
+      <p>The word was <b>${esc(R.word)}</b>${R.imp===S.pid?' (you were the imposter)':''}.</p>
+      ${rows.map(([x,c])=>`<div class="bar"><span>${esc(x.n)}</span><span><i class="${x.p===R.imp?'imp':''}" style="width:${c/total*100}%"></i></span><span>${c}</span></div>`).join('')}
+      <p class="muted">Red bar is the imposter.</p>
+      <button class="big" id="start" ${now.size<3?'disabled':''}>Next round</button>${now.size<3?'<p class="muted">Need 3 players for the next round.</p>':''}</div>`;
+  }else{
+    const imp=R.imp===S.pid;
+    const card=`<button class="secret ${S.show?'on':''} ${S.show&&imp?'imp':''}" id="card" aria-pressed="${S.show}">
+      ${S.show?(imp?`<span class="w">You’re the imposter</span><span class="s">${S.rd.hint?`Category: ${esc(R.cat)}. Blend in!`:'Listen closely and blend in.'}</span>`:`<span class="w">${esc(R.word)}</span><span class="s">Don’t say it. Give clues about it.</span>`)
+      :`<span class="w">Tap to see</span><span class="s">Keep your screen hidden from others. Tap again to hide.</span>`}</button>`;
+    if(R.voting){
+      const mine=S.v?.r===S.rd.id?S.v.t:null;
+      const cand=S.rd.roster.filter(x=>x.p!==S.pid);
+      const voted=R.present.filter(p=>R.votes.has(p)).length;
+      main=`<div><h2>Who is the imposter?</h2><p>${voted} of ${R.present.length} have voted. You can change your vote until everyone has voted.</p>
+        <div class="votes">${cand.map(x=>`<button data-vote="${esc(x.p)}" class="${mine===x.p?'pick':''}"><span>${esc(x.n)}</span><span>${mine===x.p?'Your vote':R.votes.has(x.p)?'voted':''}</span></button>`).join('')}</div></div>`;
+      side=card;
+    }else{
+      main=card;
+      side=`<div><h2>${esc(R.first.n)} goes first</h2><p>Go around the group. Each person says one word or short phrase related to the secret word, without saying it.</p>
+        <p>Do as many rounds as you like. When you're ready:</p><button class="big" id="vote">Start the vote</button></div>`;
+    }
+    side+=`<div><p class="muted" style="margin:14px 0 6px">Players</p>${chips(S.rd.roster.map(x=>[x.p,x.n]),S.pid,new Set(S.rd.roster.filter(x=>!now.has(x.p)).map(x=>x.p)))}</div>`;
+  }
+  return `<div class="panel game">${top}${status}${main}${side}</div>`;
+}
+function render(){
+  const f=document.activeElement?.id;
+  app.innerHTML=S.joined?viewRoom():viewJoin();
+  if(f&&document.getElementById(f))document.getElementById(f).focus();
+  delete S.draftName;delete S.draftCode;
+}
+
+// ---------- events ----------
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='joinForm')join()});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='newCode'){document.getElementById('code').value=randCode()}
+  else if(b.id==='start')startRound();
+  else if(b.id==='leave')leave();
+  else if(b.id==='card'){S.show=!S.show;render()}
+  else if(b.id==='vote'){S.vote=S.rd.id;push();render()}
+  else if(b.dataset.vote){S.v={r:S.rd.id,t:b.dataset.vote};push();render()}
+});
+app.addEventListener('change',e=>{if(e.target.id==='hint'){S.hint=e.target.checked}});
+app.addEventListener('input',e=>{if(e.target.id==='name')S.draftName=e.target.value;if(e.target.id==='code')S.draftCode=e.target.value});
+
+function start(d){
+  S.pid='';
+  try{S.pid=sessionStorage.getItem('imp-pid')||'';d=JSON.parse(sessionStorage.getItem('imp-session')||'{}')}catch(e){}
+  if(!S.pid)S.pid=rid();
+  try{sessionStorage.setItem('imp-pid',S.pid)}catch(e){}
+  if(typeof d?.hint==='boolean')S.hint=d.hint;
+  if(d?.joined&&validRd(d.rd)){S.rd=d.rd;S.vote=+d.vote||0;S.v=d.v&&typeof d.v==='object'?d.v:null;S.show=!!d.show}
+  if(typeof d?.draftName==='string')S.draftName=d.draftName;
+  if(typeof d?.draftCode==='string')S.draftCode=d.draftCode;
+  render();
+  if(d?.joined&&d.name&&d.code){document.getElementById('name').value=d.name;document.getElementById('code').value=d.code;join()}
+}
+start({});
+}
+</script>
+</body>
+</html>
