@@ -39,6 +39,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .secret.on{background:#fffaf0;color:var(--ink);border:2px solid var(--gold)}
 .secret .w{font:700 clamp(30px,8vw,44px)/1.1 Cinzel,serif;overflow-wrap:anywhere}
 .secret .s{font:16px "EB Garamond",serif;opacity:.75;margin-top:8px}
+.secret .cd{margin-top:14px;font:700 18px Cinzel,serif;color:#fff}
+.secret .tb{display:block;width:70%;height:6px;border-radius:3px;background:#ffffff26;margin-top:8px;overflow:hidden}
+.secret .tb i{display:block;height:100%;background:var(--gold);transform-origin:left}
 .secret.imp .w{color:var(--red)}
 .votes{display:grid;gap:8px}
 .votes button{display:flex;justify-content:space-between;align-items:center;font-family:"EB Garamond",serif;font-size:18px;overflow-wrap:anywhere}
@@ -219,7 +222,7 @@ function viewRoom(){
   }else{
     const imp=R.imp===S.pid;
     const card=`<button class="secret ${S.show?'on':''} ${S.show&&imp?'imp':''}" id="card" aria-pressed="${S.show}">
-      ${S.show?(imp?`<span class="w">You’re the imposter</span><span class="s">Listen closely and blend in.</span>`:`<span class="w">${esc(R.word)}</span><span class="s">Don’t say it. Give clues about it.</span>`)
+      ${S.show?(imp?`<span class="w">You’re the imposter</span><span class="s">Listen closely and blend in.</span><span class="cd" id="cd">Hides in ${secsLeft()}</span><span class="tb"><i id="tbar" style="transform:scaleX(${(showUntil-Date.now())/5000})"></i></span>`:`<span class="w">${esc(R.word)}</span><span class="s">Don’t say it. Give clues about it.</span><span class="cd" id="cd">Hides in ${secsLeft()}</span><span class="tb"><i id="tbar" style="transform:scaleX(${(showUntil-Date.now())/5000})"></i></span>`)
       :`<span class="w">Tap to see</span><span class="s">Keep your screen hidden from others. It hides again after 5 seconds.</span>`}</button>`;
     if(R.voting){
       const mine=S.v?.r===S.rd.id?S.v.t:null;
@@ -254,8 +257,10 @@ app.addEventListener('click',e=>{
   else if(b.id==='vote'){setShow(false);S.vote=S.rd.id;push();render()}
   else if(b.dataset.vote){S.v={r:S.rd.id,t:b.dataset.vote};push();render()}
 });
-let hideT=0;
-function setShow(on){clearTimeout(hideT);S.show=on;if(on)hideT=setTimeout(()=>setShow(false),5000);render()}
+let hideT=0,showUntil=0;
+const secsLeft=()=>Math.max(1,Math.ceil((showUntil-Date.now())/1000));
+function setShow(on){clearTimeout(hideT);S.show=on;if(on){showUntil=Date.now()+5000;hideT=setTimeout(()=>setShow(false),5000)}render()}
+setInterval(()=>{if(!S.show)return;const c=document.getElementById('cd'),b=document.getElementById('tbar');if(c)c.textContent='Hides in '+secsLeft();if(b)b.style.transform='scaleX('+Math.max(0,(showUntil-Date.now())/5000)+')'},100);
 app.addEventListener('input',e=>{if(e.target.id==='name')S.draftName=e.target.value;if(e.target.id==='code')S.draftCode=e.target.value});
 
 function start(d){
