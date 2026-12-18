@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c140c">
 <title>Kamalys HP night</title>
 <meta name="description" content="A Harry Potter themed party word game for phones, set on stripes in the four school house colours, where everyone gets the same secret word except one hidden imposter who gets none. Players join with a shared game code, take turns saying clues out loud, then vote in the app on who the imposter is and see the reveal. Social deduction game, similar in spirit to Spyfall or Werewolf style hidden-role games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,10 +14,9 @@
 body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.5 "EB Garamond",Georgia,serif;overflow-x:clip;
  background:linear-gradient(90deg,#740001 0 25%,#1a472a 25% 50%,#0e1a40 50% 75%,#ecb939 75%);background-attachment:fixed}
 .houses{position:fixed;inset:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none;z-index:0}
-.houses span{display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;font:600 clamp(11px,1.6vw,18px) Cinzel,serif;letter-spacing:.04em;color:#ffffffb0}
+.houses span{display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(18px,env(safe-area-inset-bottom));font:600 clamp(11px,1.6vw,18px) Cinzel,serif;letter-spacing:.04em;color:#ffffffb0}
 .houses span:nth-child(1){color:#d3a625}.houses span:nth-child(2){color:#aaaaaa}.houses span:nth-child(3){color:#946b2d}.houses span:nth-child(4){color:#000000a0}
-header{position:relative;z-index:1;display:flex;justify-content:flex-end;padding:10px 14px}
-main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:8px 16px 80px}
+main{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .panel{background:var(--card);border-radius:18px;padding:24px;box-shadow:0 20px 60px #000a;border:3px solid var(--gold)}
 h1{font:700 clamp(32px,7vw,44px)/1.05 Cinzel,serif;margin:0 0 6px;text-align:center}
 h2{font:700 22px/1.2 Cinzel,serif;margin:0 0 10px}
@@ -25,13 +25,18 @@ p{margin:0 0 14px}.muted{color:var(--dim);font-size:15px}
 label{display:block;font-weight:600;margin:0 0 4px}
 input{font:inherit;font-size:17px;min-height:48px;width:100%;padding:0 14px;border-radius:10px;border:2px solid #c9b48a;background:#fffaf0;color:var(--ink)}
 .row{display:flex;gap:8px;align-items:end;margin-bottom:12px}.row>div{flex:1}
-button{font:600 17px Cinzel,serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button{font:600 17px Cinzel,serif;min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s ease-out,filter .12s ease-out,background-color .15s,color .15s}
+button:not(:disabled):active{transform:scale(.97);filter:brightness(.88)}
+button.warn{background:var(--gold)!important;border-color:var(--gold)!important;color:#1a1000!important}
 button.big{width:100%;min-height:54px;background:var(--red);border-color:var(--red);color:#fff;margin-top:6px}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .err{color:var(--red);font-weight:600;min-height:1.4em;margin:8px 0 0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .codetag{font:700 18px Cinzel,serif;letter-spacing:.1em}
+#code{text-transform:uppercase;letter-spacing:.08em}
+.actions{display:flex;gap:8px;margin-top:6px}.actions button{flex:1}
+.waiting{font-size:15px;margin:10px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 14px;padding:0}
 .chips li{background:#e6d7b3;border-radius:999px;padding:4px 12px;overflow-wrap:anywhere}
 .chips li.me{background:var(--gold)}.chips li.out{opacity:.45;text-decoration:line-through}
@@ -51,14 +56,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .bar i{display:block;height:18px;border-radius:5px;background:#c9b48a}.bar i.imp{background:var(--red)}
 .result{font:700 26px/1.15 Cinzel,serif;margin:0 0 8px}
 .toggle{display:flex;gap:10px;align-items:center;min-height:44px}.toggle input{width:22px;height:22px;min-height:0}
-.panel.game{background:#1c140cf0;color:#fff}
+.panel.game{background:#1c140c;color:#fff}
 .game .muted,.game p{color:#fff}
 .game button{color:#fff;border-color:#fff}
-.game .chips li{background:#ffffff26}.game .chips li.me{background:var(--gold);color:#fff;text-shadow:0 1px 2px #0008}
+.game .chips li{background:#ffffff26}.game .chips li.me{background:var(--gold);color:#1a1000;font-weight:600}
 .game .bar i{background:#ffffff59}.game .bar i.imp{background:#e04545}
 .game .secret{background:#000;color:#fff;border:2px solid var(--gold)}
 .game .secret.on{background:#3a2a18;color:#fff}
 .game .secret.imp .w{color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:active{transform:none!important}}
 </style>
 </head>
 <body>
@@ -84,7 +90,7 @@ const rid=()=>Math.random().toString(36).slice(2,10);
 const randCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
 
 // Local state. Shared state lives only in each player's room presence.
-const S={pid:'',name:'',code:'',joined:false,room:null,peers:[],rd:null,vote:0,v:null,show:false,err:'',status:'Connecting…'};
+const S={pid:'',name:'',code:'',joined:false,room:null,peers:[],rd:null,vote:0,v:null,show:false,err:'',connected:false,confirm:'',copied:false,status:'Connecting…'};
 // ---------- Firebase ----------
 const firebaseConfig={
   apiKey:"AIzaSyDNVdw76HTx6ZA4fPmFg8vtBjIb0p1TaeA",
@@ -159,7 +165,7 @@ async function join(){
   if(!name){S.err='Type your name first.';return render()}
   if(code.length<3){S.err='The game code needs at least 3 letters or numbers.';return render()}
   try{localStorage.setItem('imp-name',name)}catch(e){}
-  S.name=name;S.code=code;S.err='';S.joined=true;S.status='Connecting…';save();render();
+  S.name=name;S.code=code;S.err='';S.joined=true;S.connected=false;S.status='Connecting…';save();try{history.replaceState(null,'','#'+code)}catch(e){}render();
   try{
     await Promise.race([ready,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),15000))]);
     const game=fb.ref('games/'+code);
@@ -171,15 +177,15 @@ async function join(){
       sync();render();
     });
     S.offConn=fb.ref('.info/connected').on('value',c=>{
-      if(c.val()&&S.room){S.room.onDisconnect().remove();push();S.status=''}
-      else if(S.room)S.status='Reconnecting…';
+      if(c.val()&&S.room){S.room.onDisconnect().remove();push();S.status='';S.connected=true}
+      else if(S.room){S.status='Reconnecting…';S.connected=false}
       render();
     });
   }catch(e){S.status='Couldn’t connect. Check your internet and try again.';render()}
 }
 async function leave(){
   try{if(S.game)S.game.child('players').off('value');fb?.ref('.info/connected').off('value');await S.room?.remove()}catch(e){}
-  Object.assign(S,{room:null,game:null,peers:[],rd:null,vote:0,v:null,joined:false,show:false});save();render();
+  Object.assign(S,{room:null,game:null,peers:[],rd:null,vote:0,v:null,joined:false,show:false,connected:false,confirm:''});save();try{history.replaceState(null,'',location.pathname)}catch(e){}render();
 }
 
 // ---------- views ----------
@@ -187,23 +193,26 @@ function viewJoin(){
   let saved='';try{saved=localStorage.getItem('imp-name')||''}catch(e){}
   return `<form class="panel" id="joinForm">
       <h1>Kamalys HP night</h1>
-      <div class="row"><div><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="nickname" value="${esc(S.draftName??(S.name||saved))}"></div></div>
-      <div class="row"><div><label for="code">Game code</label><input id="code" maxlength="12" autocapitalize="characters" placeholder="e.g. OWL42" value="${esc(S.draftCode??S.code)}"></div>
-      <button type="button" id="newCode">New</button></div>
+      <div class="row"><div><label for="name">Your name</label><input id="name" maxlength="16" autocomplete="nickname" enterkeyhint="next" aria-describedby="err" value="${esc(S.draftName??(S.name||saved))}"></div></div>
+      <div class="row"><div><label for="code">Game code</label><input id="code" maxlength="12" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="e.g. OWL42" aria-describedby="err" value="${esc(S.draftCode??S.code)}"></div>
+      <button type="button" id="newCode" aria-label="Make a new game code">New</button></div>
       <button class="big" type="submit">Join</button>
-      <p class="err">${esc(S.err)}</p>
+      <p class="err" id="err" role="alert">${esc(S.err)}</p>
     </form>`;
 }
 function chips(list,meP,outSet){return `<ul class="chips">${list.map(([p,n])=>`<li class="${p===meP?'me':''} ${outSet?.has(p)?'out':''}">${esc(n)}${p===meP?' (you)':''}</li>`).join('')}</ul>`}
 function viewRoom(){
   const R=round(),now=here();
   let main='',side='';
-  const top=`<div class="top"><span class="codetag">Code: ${esc(S.code)}</span><button id="leave">Leave</button></div>`;
-  const status=S.status?`<p class="muted">${esc(S.status)}</p>`:'';
+  const top=`<div class="top"><span class="codetag">Code: ${esc(S.code)}</span><button id="leave" class="${S.confirm==='leave'?'warn':''}">${S.confirm==='leave'?'Tap again':'Leave'}</button></div>`;
+  const status=`<p class="muted" role="status" aria-live="polite">${esc(S.status)}</p>`;
   if(!R){
     const n=now.size;
-    main=`<div><h2>Waiting for players</h2><p>${n} in the game. You need at least 3 to play.</p>${chips([...now],S.pid)}
-      <button class="big" id="start" ${n<3?'disabled':''}>Start round</button></div>`;
+    const need=3-n;
+    main=`<div><h2>Waiting for players</h2>${chips([...now],S.pid)}
+      <p role="status">${need>0?`Waiting for ${need} more player${need>1?'s':''}. Share the code ${esc(S.code)} with your friends.`:'Is everyone here? Start when you’re ready.'}</p>
+      <div class="actions"><button id="invite">${S.copied?'Link copied':'Invite friends'}</button></div>
+      <button class="big" id="start" ${n<3||!S.connected?'disabled':''}>${S.connected?'Start round':'Connecting…'}</button></div>`;
   }else if(!R.inIt){
     main=`<div><h2>A round is in progress</h2><p>You joined after it started. You’ll get a word when someone starts the next round.</p>${R.done?'<button class="big" id="start">Start next round</button>':''}</div>`;
     side=`<div><h2>Playing now</h2>${chips(R.rd??S.rd.roster.map(x=>[x.p,x.n]),S.pid)}</div>`;
@@ -214,7 +223,7 @@ function viewRoom(){
     const impName=R.names.get(R.imp);
     const rows=S.rd.roster.map(x=>[x,tally.get(x.p)||0]).sort((a,b)=>b[1]-a[1]);
     const total=Math.max(1,R.votes.size);
-    main=`<div><p class="result">${caught?`Caught! ${esc(impName)} was the imposter.`:top.length>1?`A tie. ${esc(impName)}, the imposter, escapes!`:`Wrong! ${esc(impName)} was the imposter.`}</p>
+    main=`<div><p class="result" role="status">${caught?`Caught! ${esc(impName)} was the imposter.`:top.length>1?`A tie. ${esc(impName)}, the imposter, escapes!`:`Wrong! ${esc(impName)} was the imposter.`}</p>
       <p>The word was <b>${esc(R.word)}</b>${R.imp===S.pid?' (you were the imposter)':''}.</p>
       ${rows.map(([x,c])=>`<div class="bar"><span>${esc(x.n)}</span><span><i class="${x.p===R.imp?'imp':''}" style="width:${c/total*100}%"></i></span><span>${c}</span></div>`).join('')}
       <p class="muted">Red bar is the imposter.</p>
@@ -228,18 +237,22 @@ function viewRoom(){
       const mine=S.v?.r===S.rd.id?S.v.t:null;
       const cand=S.rd.roster.filter(x=>x.p!==S.pid);
       const voted=R.present.filter(p=>R.votes.has(p)).length;
-      main=`<div><h2>Who is the imposter?</h2><p>${voted} of ${R.present.length} have voted. You can change your vote until everyone has voted.</p>
-        <div class="votes">${cand.map(x=>`<button data-vote="${esc(x.p)}" class="${mine===x.p?'pick':''}"><span>${esc(x.n)}</span><span>${mine===x.p?'Your vote':R.votes.has(x.p)?'voted':''}</span></button>`).join('')}</div></div>`;
+      const waiting=R.present.filter(p=>!R.votes.has(p)).map(p=>R.names.get(p));
+      main=`<div><h2>Who is the imposter?</h2><p>${mine?'Your vote is in. You can change it until everyone has voted.':'Tap the player you think is the imposter.'}</p>
+        <div class="votes">${cand.map(x=>`<button data-vote="${esc(x.p)}" class="${mine===x.p?'pick':''}" aria-pressed="${mine===x.p}"><span>${esc(x.n)}</span><span>${mine===x.p?'Your vote':''}</span></button>`).join('')}</div>
+        <p class="waiting" role="status" aria-live="polite">${voted} of ${R.present.length} voted${waiting.length?`. Still voting: ${waiting.map(esc).join(', ')}`:''}</p></div>`;
     }else{
       main=card;
       side=`<div><h2>${esc(R.first.n)} goes first</h2><p>Go around the group. Each person says one word or short phrase related to the secret word, without saying it.</p>
-        <p>Do as many rounds as you like. When you're ready:</p><button class="big" id="vote">Start the vote</button></div>`;
+        <p>Do as many rounds as you like. When you're ready:</p><button class="big ${S.confirm==='vote'?'warn':''}" id="vote">${S.confirm==='vote'?'Tap again to start the vote':'Start the vote'}</button></div>`;
     }
     side+=`<div><p class="muted" style="margin:14px 0 6px">Players</p>${chips(S.rd.roster.map(x=>[x.p,x.n]),S.pid,new Set(S.rd.roster.filter(x=>!now.has(x.p)).map(x=>x.p)))}</div>`;
   }
   return `<div class="panel game">${top}${status}${main}${side}</div>`;
 }
+let buzzed=0;
 function render(){
+  const R0=S.joined&&S.rd?round():null;if(R0?.done&&buzzed!==S.rd.id){buzzed=S.rd.id;buzz([30,60,30])}
   const f=document.activeElement?.id;
   app.innerHTML=S.joined?viewRoom():viewJoin();
   if(f&&document.getElementById(f))document.getElementById(f).focus();
@@ -252,12 +265,22 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='newCode'){document.getElementById('code').value=randCode()}
   else if(b.id==='start')startRound();
-  else if(b.id==='leave')leave();
-  else if(b.id==='card'){setShow(!S.show)}
-  else if(b.id==='vote'){setShow(false);S.vote=S.rd.id;push();render()}
-  else if(b.dataset.vote){S.v={r:S.rd.id,t:b.dataset.vote};push();render()}
+  else if(b.id==='leave'){if(confirmed('leave'))leave()}
+  else if(b.id==='card'){if(!S.show)buzz(10);setShow(!S.show)}
+  else if(b.id==='vote'){if(confirmed('vote')){setShow(false);S.vote=S.rd.id;push();render()}}
+  else if(b.dataset.vote){buzz(15);S.v={r:S.rd.id,t:b.dataset.vote};push();render()}
+  else if(b.id==='invite')invite();
 });
-let hideT=0,showUntil=0;
+let hideT=0,showUntil=0,confT=0;
+const buzz=ms=>{try{navigator.vibrate?.(ms)}catch(e){}};
+// Two-tap confirmation for actions that affect the whole group.
+function confirmed(id){clearTimeout(confT);if(S.confirm===id){S.confirm='';return true}S.confirm=id;confT=setTimeout(()=>{S.confirm='';render()},3000);render();return false}
+async function invite(){
+  const url=location.origin+location.pathname+'#'+S.code;
+  const text='Join my game on Kamalys HP night. Code: '+S.code;
+  try{if(navigator.share){await navigator.share({title:'Kamalys HP night',text,url});return}}catch(e){if(e?.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+'\n'+url);S.copied=true;render();setTimeout(()=>{S.copied=false;render()},2500)}catch(e){S.status='Share this code: '+S.code;render()}
+}
 const secsLeft=()=>Math.max(1,Math.ceil((showUntil-Date.now())/1000));
 function setShow(on){clearTimeout(hideT);S.show=on;if(on){showUntil=Date.now()+5000;hideT=setTimeout(()=>setShow(false),5000)}render()}
 setInterval(()=>{if(!S.show)return;const c=document.getElementById('cd'),b=document.getElementById('tbar');if(c)c.textContent='Hides in '+secsLeft();if(b)b.style.transform='scaleX('+Math.max(0,(showUntil-Date.now())/5000)+')'},100);
@@ -271,7 +294,10 @@ function start(d){
   if(d?.joined&&validRd(d.rd)){S.rd=d.rd;S.vote=+d.vote||0;S.v=d.v&&typeof d.v==='object'?d.v:null}
   if(typeof d?.draftName==='string')S.draftName=d.draftName;
   if(typeof d?.draftCode==='string')S.draftCode=d.draftCode;
+  const fromLink=decodeURIComponent(location.hash.slice(1)).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);
+  if(fromLink&&!d?.joined)S.draftCode=fromLink;
   render();
+  if(fromLink&&!d?.joined){const n=document.getElementById('name');if(n&&!n.value)n.focus()}
   if(d?.joined&&d.name&&d.code){document.getElementById('name').value=d.name;document.getElementById('code').value=d.code;join()}
 }
 start({});
